@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173d32">
+<title>My Virtual Wallet</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18231f;background:#f3f6f4}
+*{box-sizing:border-box}body{margin:0;padding:20px}.app{max-width:760px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 18px;gap:12px}
+h1{font-size:24px;margin:0}small,.muted{color:#6b7771}.pill{background:#dceee4;color:#17623c;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700}
+.hero{background:linear-gradient(135deg,#173d32,#245d49);color:white;padding:22px;border-radius:20px;box-shadow:0 8px 24px #173d3220}
+.hero small{color:#d1e7d9}.balance{font-size:38px;font-weight:800;letter-spacing:-1px;margin:7px 0 18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat,.panel{background:white;border:1px solid #e3eae5;border-radius:16px;padding:15px}
+.stat span{display:block;color:#6b7771;font-size:12px}.stat strong{display:block;font-size:19px;margin-top:5px}
+nav{display:flex;gap:7px;margin:18px 0;overflow:auto}
+nav button{border:1px solid #dce5df;background:white;color:#33423a;border-radius:12px;padding:11px 14px;font-weight:700;white-space:nowrap}
+nav button.active{background:#173d32;color:white;border-color:#173d32}
+h2{font-size:17px;margin:0 0 13px}.panel{margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #d7e0da;border-radius:10px;background:#fff;font:inherit;color:#18231f}
+button.primary{width:100%;background:#17623c;color:white;border:0;border-radius:11px;padding:13px;font-weight:750;font-size:15px;margin-top:13px}
+button.secondary{background:#edf3ef;color:#173d32;border:1px solid #dce5df;border-radius:10px;padding:10px 12px;font-weight:650}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.day{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eef1ef}
+.day:last-child{border:0}.day input{width:20px;height:20px;accent-color:#17623c}
+.money-in{color:#16834b}.money-out{color:#bb493e}
+.transaction{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eef1ef}
+.transaction:last-child{border:0}.transaction strong{display:block}.transaction small{display:block;margin-top:3px}
+.progress{height:10px;background:#e8eee9;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:#219653;width:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+.hidden{display:none!important}.foot{font-size:12px;color:#78837d;text-align:center;margin:18px 0}
+@media(max-width:520px){body{padding:13px}.stats{grid-template-columns:1fr 1fr}.balance{font-size:34px}.stat:last-child{grid-column:span 2}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><h1>My Virtual Wallet</h1><small>Your personal wage and spending tracker</small></div><span class="pill">PRIVATE WALLET</span></header>
+<section class="hero">
+ <small>Available wallet balance</small><div class="balance" id="balance">£0.00</div>
+ <div class="row"><small>Virtual current account</small><small id="weekLabel"></small></div>
+</section>
+<section class="stats">
+ <div class="stat"><span>Earned this week</span><strong class="money-in" id="weekIncome">£0.00</strong></div>
+ <div class="stat"><span>Spent this week</span><strong class="money-out" id="weekSpent">£0.00</strong></div>
+ <div class="stat"><span>Savings pot</span><strong id="savingsTotal">£0.00</strong></div>
+</section>
+<nav>
+ <button class="active" data-tab="home">Overview</button><button data-tab="activity">Transactions</button><button data-tab="savings">Savings</button><button data-tab="work">Work week</button>
+</nav>
+<main id="home" class="tab">
+ <section class="panel">
+  <h2>Add a transaction</h2>
+  <label for="kind">Transaction type</label><select id="kind"><option value="income">Money in / wages</option><option value="expense">Money out / spending</option></select>
+  <label for="amount">Amount (£)</label><input id="amount" type="number" min="0.01" step="0.01" value="115" inputmode="decimal">
+  <label for="description">Description</label><input id="description" maxlength="80" value="Daily wages" placeholder="e.g. Daily wages, food, petrol">
+  <label for="date">Date</label><input id="date" type="date">
+  <button class="primary" id="addTransaction">Add transaction</button>
+ </section>
+ <section class="panel">
+  <div class="row"><h2>Quick wage entry</h2><strong>£<span id="dailyRateLabel">115.00</span></strong></div>
+  <p class="muted">Add one day's pay to your wallet.</p><button class="primary" id="quickPay">＋ Add £115 daily wage</button>
+ </section>
+</main>
+<main id="activity" class="tab hidden">
+ <section class="panel"><div class="row"><h2>Transaction history</h2><button class="secondary" id="exportCsv">Export CSV</button></div><div id="transactions"></div></section>
+</main>
+<main id="savings" class="tab hidden">
+ <section class="panel">
+  <h2>Savings pot</h2><div style="font-size:32px;font-weight:800;margin:4px 0 15px" id="savingsBig">£0.00</div>
+  <label for="goal">Savings target (£)</label><input id="goal" type="number" min="1" step="1" value="1000">
+  <div class="progress" style="margin:12px 0 7px"><i id="progressBar"></i></div><small id="progressText">0% of target reached</small>
+  <label for="transferAmount">Transfer amount (£)</label><input id="transferAmount" type="number" min="0.01" step="0.01" value="50">
+  <div class="actions"><button class="secondary" id="toSavings">Move to savings</button><button class="secondary" id="fromSavings">Withdraw savings</button></div>
+ </section>
+</main>
+<main id="work" class="tab hidden">
+ <section class="panel">
+  <h2>Work week</h2><p class="muted">Tick each day you worked. Your estimated weekly wages update automatically. Wednesday is off by default.</p>
+  <label for="dailyRate">Daily pay (£)</label><input id="dailyRate" type="number" min="0" step="0.01" value="115">
+  <div id="days"></div>
+  <div class="row" style="padding-top:14px"><strong>Estimated weekly pay</strong><strong id="weeklyEstimate">£690.00</strong></div>
+  <p class="muted" style="font-size:12px">This estimate is separate from your actual wallet balance. Add wages as transactions when you receive them.</p>
+ </section>
+</main>
+<section class="panel">
+ <h2>Backup and data</h2><p class="muted">Your entries are saved in this browser on this device. Export a backup before changing device or browser.</p>
+ <div class="actions"><button class="secondary" id="backup">Download backup</button><button class="secondary" id="restoreBtn">Restore backup</button><input class="hidden" type="file" id="restoreFile" accept="application/json"></div>
+ <p class="muted" style="font-size:12px;margin-bottom:0">This is not a bank account and does not connect to your bank.</p>
+</section>
+<div class="foot">My Virtual Wallet · £115/day starting rate · Wednesday normally off</div>
+</div>
+<script>
+const KEY='my-virtual-wallet-v1';
+const defaultState={dailyRate:115,worked:[true,true,false,true,true,true,true],balance:0,savings:0,goal:1000,transactions:[]};
+let state=load();
+function load(){try{return {...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return {...defaultState}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+const money=n=>'£'+Number(n||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+function startWeek(d=new Date()){let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
+function inThisWeek(date){let d=new Date(date+'T12:00:00');let s=startWeek();return d>=s&&d<new Date(s.getTime()+7*86400000)}
+function add(type,amount,description,date=today()){
+ amount=Number(amount);if(!Number.isFinite(amount)||amount<=0)return alert('Enter an amount greater than zero.');
+ if(type==='expense'&&amount>state.balance)return alert('There is not enough money in your wallet for that payment.');
+ state.balance+=type==='income'?amount:-amount;
+ state.transactions.unshift({id:Date.now()+Math.random(),type,amount,description,date});
+ save();
+}
+function render(){
+ document.getElementById('balance').textContent=money(state.balance);
+ document.getElementById('savingsTotal').textContent=money(state.savings);
+ document.getElementById('savingsBig').textContent=money(state.savings);
+ let inc=0,out=0;state.transactions.forEach(t=>{if(inThisWeek(t.date)){if(t.type==='income')inc+=t.amount;if(t.type==='expense')out+=t.amount}});
+ document.getElementById('weekIncome').textContent=money(inc);
+ document.getElementById('weekSpent').textContent=money(out);
+ document.getElementById('dailyRateLabel').textContent=Number(state.dailyRate).toFixed(2);
+ document.getElementById('dailyRate').value=state.dailyRate;
+ document.getElementById('goal').value=state.goal;
+ document.getElementById('weekLabel').textContent='Week of '+startWeek().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+ let goal=Math.max(1,Number(state.goal)||1),pct=Math.min(100,state.savings/goal*100);
+ document.getElementById('progressBar').style.width=pct+'%';
+ document.getElementById('progressText').textContent=pct.toFixed(1)+'% of '+money(goal)+' target reached';
+ document.getElementById('weeklyEstimate').textContent=money(state.worked.filter(Boolean).length*Number(state.dailyRate));
+ document.getElementById('days').innerHTML=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((d,i)=>`<div class="day"><label style="margin:0;display:flex;align-items:center;gap:10px"><input type="checkbox" data-day="${i}" ${state.worked[i]?'checked':''}>${d}</label><strong>${state.worked[i]?money(state.dailyRate):'—'}</strong></div>`).join('');
+ document.getElementById('transactions').innerHTML=state.transactions.length?state.transactions.map(t=>`<div class="transaction"><div><strong>${escapeHtml(t.description)}</strong><small>${new Date(t.date+'T12:00:00').toLocaleDateString('en-GB')} · ${t.type==='income'?'Money in':'Money out'}</small></div><strong class="${t.type==='income'?'money-in':'money-out'}">${t.type==='income'?'+':'−'}${money(t.amount)}</strong></div>`).join(''):'<p class="muted">No transactions yet. Add your first wage or expense.</p>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));}));
+document.getElementById('date').value=today();
+document.getElementById('addTransaction').onclick=()=>{let desc=document.getElementById('description').value.trim();if(!desc)return alert('Add a description.');add(document.getElementById('kind').value,document.getElementById('amount').value,desc,document.getElementById('date').value||today())};
+document.getElementById('quickPay').onclick=()=>add('income',state.dailyRate,'Daily wages');
+document.getElementById('dailyRate').onchange=e=>{state.dailyRate=Math.max(0,Number(e.target.value)||0);save()};
+document.getElementById('days').addEventListener('change',e=>{if(e.target.matches('[data-day]')){state.worked[Number(e.target.dataset.day)]=e.target.checked;save()}});
+document.getElementById('goal').onchange=e=>{state.goal=Math.max(1,Number(e.target.value)||1);save()};
+document.getElementById('toSavings').onclick=()=>{let n=Number(document.getElementById('transferAmount').value);if(!n||n<=0)return alert('Enter a valid amount.');if(n>state.balance)return alert('Not enough money in your wallet.');state.balance-=n;state.savings+=n;state.transactions.unshift({id:Date.now(),type:'expense',amount:n,description:'Transfer to savings',date:today()});save()};
+document.getElementById('fromSavings').onclick=()=>{let n=Number(document.getElementById('transferAmount').value);if(!n||n<=0)return alert('Enter a valid amount.');if(n>state.savings)return alert('Not enough in savings.');state.savings-=n;state.balance+=n;state.transactions.unshift({id:Date.now(),type:'income',amount:n,description:'Withdrawal from savings',date:today()});save()};
+document.getElementById('exportCsv').onclick=()=>{let rows=[['Date','Type','Amount','Description'],...state.transactions.map(t=>[t.date,t.type,t.amount,t.description])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');download(new Blob([csv],{type:'text/csv'}),'wallet-transactions.csv')};
+document.getElementById('backup').onclick=()=>download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'my-wallet-backup.json');
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+document.getElementById('restoreBtn').onclick=()=>document.getElementById('restoreFile').click();
+document.getElementById('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.transactions)||!Array.isArray(x.worked))throw Error();state={...defaultState,...x};save();alert('Wallet backup restored.')}catch{alert('That backup file could not be read.')}e.target.value=''};
+render();
+</script>
+</body>
+</html>
